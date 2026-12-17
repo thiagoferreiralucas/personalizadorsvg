@@ -145,7 +145,7 @@
 
             const titulo = document.createElement("h2");
             titulo.className = "h6 card-title text-truncate text-center mb-0";
-            titulo.textContent = nomeArquivo;
+            titulo.textContent = nomeArquivo.slice(0, -6);
             titulo.title = nomeArquivo;
 
             const btnDownload = document.createElement("button");
