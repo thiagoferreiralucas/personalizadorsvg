@@ -118,7 +118,8 @@
             const nomeBase = nomeOriginal.replace(/\.svg$/i, "");
             const link = document.createElement("a");
             link.href = url;
-            link.download = `${nomeBase}-personalizado.svg`;
+            const nomeSemUltimosDois = nomeBase.slice(0, -2);
+            link.download = `${nomeSemUltimosDois}-personalizado.svg`;
             link.click();
 
             URL.revokeObjectURL(url);
