@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personalizador SVG</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+
+    <style>
+        .svg-preview-box {
+            height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f8f9fa;
+            border-radius: 0.375rem;
+            padding: 1rem;
+        }
+
+        .svg-preview-box svg {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+
+    <header class="text-center py-5 bg-black fg-white">
+        <div class="col-md-8">
+            <h1 class="h2 fw-bold mb-1">🖌️ Personalizador SVG 🖌️</h1>
+            <p class="text-body-secondary mb-0">Escolha uma cor para aplicar em todos os ícones da pasta e baixe o arquivo desejado.</p>
+        </div>
+    </header>
+
+    <main class="container py-5">
+        <div class="row mb-4 align-items-center g-3">
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body d-flex align-items-center justify-content-between gap-3 py-2">
+                        <label for="cor" class="form-label fw-semibold mb-0">Selecione uma cor:</label>
+                        <input type="color" id="cor" class="form-control form-control-color" value="#ff0000" title="Escolha a cor dos SVGs">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grade onde os SVGs serão exibidos lado a lado -->
+        <div id="galeria-svgs" class="row row-cols-1 sm:row-cols-2 md:row-cols-3 lg:row-cols-4 g-4">
+            <div class="col-12">
+                <div class="alert alert-info mb-0" role="status">
+                    Carregando imagens SVG...
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="mt-auto py-3 border-top bg-black fg-white">
+        <div class="container text-end">
+            <small class="text-body-secondary">Criado por Prof. Thiago Ferreira Lucas</small>
+        </div>
+    </footer>
+
+    <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+" crossorigin="anonymous"></script>
+
+    <script>
+        // Defina a pasta na raiz do projeto e a lista de arquivos SVG
+        const PASTA_SVGS = "./svg/";
+        const ARQUIVOS_SVG = [
+            "Lucro 1.svg",
+            "Margem de Lucro 1.svg",
+            "Margem de Lucro 2.svg",
+            "Custo Total 1.svg",
+            "Faturamento 1.svg",
+            "Número de Pedidos 1.svg",
+            "Número de Pedidos 2.svg",
+            "Pedidos Devolvidos 1.svg",
+            "Taxa de Devolução 1.svg",
+            "Unidades Vendidas 1.svg",
+            "Ticket Médio 1.svg",
+            "Ticket Médio 2.svg",
+        ];
+
+        // Armazena todos os elementos <svg> carregados para alteração em lote
+        const svgsCarregados = [];
+
+        const inputCor = document.getElementById("cor");
+        const galeria = document.getElementById("galeria-svgs");
+
+        // Aplica uma cor a um elemento SVG específico
+        function aplicarCorNoSVG(svgElemento, corHex) {
+            const elementos = svgElemento.querySelectorAll(
+                "path, circle, rect, ellipse, polygon, polyline, line"
+            );
+
+            elementos.forEach(elemento => {
+                // Evita preencher elementos que são explicitamente transparentes
+                if (elemento.getAttribute("fill") !== "none") {
+                    elemento.setAttribute("fill", corHex);
+                }
+                if (elemento.hasAttribute("stroke") && elemento.getAttribute("stroke") !== "none") {
+                    elemento.setAttribute("stroke", corHex);
+                }
+            });
+        }
+
+        // Faz o download do SVG modificado
+        function baixarSVG(svgElemento, nomeOriginal) {
+            const svgTexto = new XMLSerializer().serializeToString(svgElemento);
+            const blob = new Blob([svgTexto], { type: "image/svg+xml;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+
+            const nomeBase = nomeOriginal.replace(/\.svg$/i, "");
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `${nomeBase}-personalizado.svg`;
+            link.click();
+
+            URL.revokeObjectURL(url);
+        }
+
+        // Cria o card do Bootstrap para cada SVG
+        function criarCardSVG(nomeArquivo, svgElemento) {
+            const col = document.createElement("div");
+            col.className = "col";
+
+            const card = document.createElement("div");
+            card.className = "card h-100 shadow-sm border-0";
+
+            const cardBody = document.createElement("div");
+            cardBody.className = "card-body d-flex flex-column gap-3";
+
+            const preview = document.createElement("div");
+            preview.className = "svg-preview-box";
+            preview.appendChild(svgElemento);
+
+            const titulo = document.createElement("h2");
+            titulo.className = "h6 card-title text-truncate text-center mb-0";
+            titulo.textContent = nomeArquivo;
+            titulo.title = nomeArquivo;
+
+            const btnDownload = document.createElement("button");
+            btnDownload.type = "button";
+            btnDownload.className = "btn btn-primary w-100 mt-auto";
+            btnDownload.textContent = "Baixar SVG";
+            btnDownload.addEventListener("click", () => {
+                baixarSVG(svgElemento, nomeArquivo);
+            });
+
+            cardBody.appendChild(preview);
+            cardBody.appendChild(titulo);
+            cardBody.appendChild(btnDownload);
+            card.appendChild(cardBody);
+            col.appendChild(card);
+
+            return col;
+        }
+
+        // Carrega todos os SVGs da pasta configurada
+        async function carregarSVGs() {
+            galeria.innerHTML = "";
+            const parser = new DOMParser();
+
+            for (const nomeArquivo of ARQUIVOS_SVG) {
+                try {
+                    const resposta = await fetch(`${PASTA_SVGS}${nomeArquivo}`);
+
+                    if (!resposta.ok) {
+                        throw new Error(`Não foi possível carregar "${nomeArquivo}".`);
+                    }
+
+                    const conteudo = await resposta.text();
+                    const documento = parser.parseFromString(conteudo, "image/svg+xml");
+
+                    if (
+                        documento.querySelector("parsererror") ||
+                        documento.documentElement.localName !== "svg"
+                    ) {
+                        throw new Error(`Arquivo SVG inválido: "${nomeArquivo}".`);
+                    }
+
+                    const svgAtual = documento.documentElement;
+                    aplicarCorNoSVG(svgAtual, inputCor.value);
+                    svgsCarregados.push(svgAtual);
+
+                    const cardCol = criarCardSVG(nomeArquivo, svgAtual);
+                    galeria.appendChild(cardCol);
+
+                } catch (erro) {
+                    console.error(erro);
+
+                    const colErro = document.createElement("div");
+                    colErro.className = "col";
+                    colErro.innerHTML = `
+                        <div class="alert alert-danger h-100 mb-0 d-flex align-items-center" role="alert">
+                            <small>${erro.message}</small>
+                        </div>
+                    `;
+                    galeria.appendChild(colErro);
+                }
+            }
+        }
+
+        // Atualiza a cor de todos os SVGs ao usar o seletor
+        inputCor.addEventListener("input", function () {
+            svgsCarregados.forEach(svg => {
+                aplicarCorNoSVG(svg, this.value);
+            });
+        });
+
+        // Inicializar
+        carregarSVGs();
+    </script>
+
+</body>
+</html>
