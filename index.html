@@ -119,7 +119,7 @@
             const link = document.createElement("a");
             link.href = url;
             const nomeSemUltimosDois = nomeBase.slice(0, -2);
-            link.download = `${nomeSemUltimosDois}-personalizado.svg`;
+            link.download = `${nomeSemUltimosDois}.svg`;
             link.click();
 
             URL.revokeObjectURL(url);
